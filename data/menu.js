@@ -744,5 +744,58 @@ window.MENU = [
         "thumb": "images/menu/thumb/vareniki-s-kartofelem-i-gribami.jpg"
       }
     ]
+  },
+  {
+    "category": "Зимнее меню",
+    "items": [
+      {
+        "name": "Холодец 3 мяса",
+        "weight": "420 г",
+        "price": 430,
+        "photo": "images/menu/holodets-3-myasa.jpg",
+        "eda": 3043498078,
+        "thumb": "images/menu/thumb/holodets-3-myasa.jpg"
+      },
+      {
+        "name": "Стейк из телятины с вишней и самбукой",
+        "weight": "280 г",
+        "price": 1800,
+        "photo": "images/menu/steyk-iz-telyatiny-s-vishney-i-sambukoy.jpg",
+        "eda": 3043498075,
+        "thumb": "images/menu/thumb/steyk-iz-telyatiny-s-vishney-i-sambukoy.jpg"
+      },
+      {
+        "name": "Кизиловый компот",
+        "weight": "1 кг",
+        "price": 410,
+        "photo": "images/menu/kizilovyy-kompot.jpg",
+        "eda": 3043498074,
+        "thumb": "images/menu/thumb/kizilovyy-kompot.jpg"
+      },
+      {
+        "name": "Салат Бункер",
+        "weight": "250 г",
+        "price": 670,
+        "photo": "images/menu/salat-bunker.jpg",
+        "eda": 3043498076,
+        "thumb": "images/menu/thumb/salat-bunker.jpg"
+      },
+      {
+        "name": "Суп с нутом и беконом",
+        "weight": "420 г",
+        "price": 430,
+        "photo": "images/menu/sup-s-nutom-i-bekonom.jpg",
+        "eda": 3043498077,
+        "thumb": "images/menu/thumb/sup-s-nutom-i-bekonom.jpg"
+      },
+      {
+        "name": "Мандариновый чизкейк",
+        "weight": "170 г",
+        "price": 450,
+        "photo": "images/menu/mandarinovyy-chizkeyk.jpg",
+        "eda": 3043498079,
+        "thumb": "images/menu/thumb/mandarinovyy-chizkeyk.jpg"
+      }
+    ]
   }
 ];
