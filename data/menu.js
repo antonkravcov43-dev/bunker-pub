@@ -104,7 +104,9 @@ window.MENU = [
         "price": 890,
         "photo": "images/menu/kamamber-burger-s-brusnichnym-sousom.jpg",
         "eda": 3038521133,
-        "thumb": "images/menu/thumb/kamamber-burger-s-brusnichnym-sousom.jpg"
+        "thumb": "images/menu/thumb/kamamber-burger-s-brusnichnym-sousom.jpg",
+        "hidden": true,
+        "gone": true
       },
       {
         "name": "Сливочная паста с лисичками",
@@ -112,7 +114,9 @@ window.MENU = [
         "price": 660,
         "photo": "images/menu/slivochnaya-pasta-s-lisichkami.jpg",
         "eda": 3038521132,
-        "thumb": "images/menu/thumb/slivochnaya-pasta-s-lisichkami.jpg"
+        "thumb": "images/menu/thumb/slivochnaya-pasta-s-lisichkami.jpg",
+        "hidden": true,
+        "gone": true
       },
       {
         "name": "Фермерские овощи на сковороде под сыром",
@@ -120,7 +124,9 @@ window.MENU = [
         "price": 350,
         "photo": "images/menu/fermerskie-ovoschi-na-skovorode-pod-syrom.jpg",
         "eda": 3038521135,
-        "thumb": "images/menu/thumb/fermerskie-ovoschi-na-skovorode-pod-syrom.jpg"
+        "thumb": "images/menu/thumb/fermerskie-ovoschi-na-skovorode-pod-syrom.jpg",
+        "hidden": true,
+        "gone": true
       },
       {
         "name": "Крем-суп сливочно-морковный с креветками",
@@ -128,7 +134,9 @@ window.MENU = [
         "price": 550,
         "photo": "images/menu/krem-sup-slivochno-morkovnyy-s-krevetkami.jpg",
         "eda": 3038521131,
-        "thumb": "images/menu/thumb/krem-sup-slivochno-morkovnyy-s-krevetkami.jpg"
+        "thumb": "images/menu/thumb/krem-sup-slivochno-morkovnyy-s-krevetkami.jpg",
+        "hidden": true,
+        "gone": true
       },
       {
         "name": "Теплый салат с телятиной и лисичками",
@@ -136,7 +144,9 @@ window.MENU = [
         "price": 890,
         "photo": "images/menu/teplyy-salat-s-telyatinoy-i-lisichkami.jpg",
         "eda": 3038521134,
-        "thumb": "images/menu/thumb/teplyy-salat-s-telyatinoy-i-lisichkami.jpg"
+        "thumb": "images/menu/thumb/teplyy-salat-s-telyatinoy-i-lisichkami.jpg",
+        "hidden": true,
+        "gone": true
       }
     ]
   },
