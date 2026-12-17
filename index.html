@@ -25,7 +25,14 @@
   <link rel="preload" href="assets/fonts/tektur-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/plex-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <!-- ?v= — номер версии: при каждом обновлении стилей или скриптов его меняют, чтобы браузеры сразу взяли новые файлы -->
-  <link rel="stylesheet" href="assets/css/style.css?v=12">
+  <link rel="stylesheet" href="assets/css/style.css?v=13">
+  <noscript>
+    <style>
+      .pages > .section:target { display: block; }
+      .pages:has(> .section:target) .hero { display: none; }
+      .bar__logo { visibility: visible !important; }
+    </style>
+  </noscript>
 
   <script type="application/ld+json">
   {
@@ -56,11 +63,12 @@
   <!-- ШАПКА -->
   <header class="bar" id="bar">
     <div class="bar__inner">
-      <a class="bar__logo" href="#top" aria-label="Бункер Паб, наверх">
+      <a class="bar__logo" href="#top" aria-label="Бункер Паб, на главную">
         <img src="assets/img/logo-160.png" alt="" width="44" height="44">
       </a>
 
       <nav class="bar__nav" id="nav" aria-label="Разделы сайта">
+        <a class="bar__home" href="#top">Главная</a>
         <a href="#menu">Меню</a>
         <a href="https://eda.yandex.ru/r/bunkerpab" target="_blank" rel="noopener" data-link="delivery"
            aria-label="Заказ доставки в Яндекс Еде, откроется в новой вкладке">Заказ<svg class="ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg></a>
@@ -93,9 +101,9 @@
     </div>
   </header>
 
-  <main>
+  <main class="pages">
     <!-- ПЕРВЫЙ ЭКРАН -->
-    <section class="hero" id="top" aria-label="Бункер Паб">
+    <section class="hero is-current" id="top" aria-label="Бункер Паб">
       <a class="notice" id="notice" hidden><span class="notice__mark" aria-hidden="true"></span><span class="notice__text"></span></a>
       <div class="hero__stage">
         <h1 class="hero__logo">
@@ -114,10 +122,10 @@
 
       <ul class="facts">
         <li>
-          <a class="fact" href="#find">
+          <div class="fact">
             <span class="fact__main status" data-status><i class="status__dot" aria-hidden="true"></i><span class="status__text">Каждый день 12:00–01:00</span></span>
             <span class="fact__sub" data-site="hoursLabel">Каждый день 12:00–01:00</span>
-          </a>
+          </div>
         </li>
         <li>
           <a class="fact" href="https://yandex.ru/maps/org/bunkerpab/225734405698/" target="_blank" rel="noopener" data-link="yandexOrg">
@@ -126,10 +134,10 @@
           </a>
         </li>
         <li>
-          <a class="fact" href="#broadcast">
+          <div class="fact">
             <span class="fact__main">Спортивные трансляции</span>
             <span class="fact__sub">Матчи и игры в прямом эфире</span>
-          </a>
+          </div>
         </li>
       </ul>
     </section>
@@ -160,9 +168,11 @@
                onerror="this.onerror=null;this.src='images/broadcast-placeholder.svg'">
         </div>
       </div>
+    </section>
 
-      <!-- АФИША: ближайшие события из админки; прошедшие скрываются сами, пустая афиша не показывается -->
-      <div class="wrap afisha" id="afisha" hidden>
+    <!-- АФИША: только при наличии ближайших событий -->
+    <section class="section section--concrete" id="afisha" aria-labelledby="afisha-title" hidden>
+      <div class="wrap afisha">
         <h2 class="h2" id="afisha-title">Афиша</h2>
         <ul class="events" id="afisha-list" aria-labelledby="afisha-title"></ul>
         <button class="btn btn--red btn--big" type="button" data-book>Забронировать стол</button>
@@ -175,37 +185,24 @@
         <div class="menu__head">
           <h2 class="h2" id="menu-title">Меню</h2>
           <div class="menu__actions">
-            <button class="btn btn--red menu__toggle" type="button" aria-expanded="false" aria-controls="menu-body" data-menu-toggle>
-              <span class="menu__toggle-text">Открыть меню</span><svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5l3.5 3.5 3.5-3.5"/></svg>
-            </button>
-            <a class="btn btn--steel" href="https://eda.yandex.ru/r/bunkerpab" target="_blank" rel="noopener" data-link="delivery">
+            <a class="btn btn--red" href="https://eda.yandex.ru/r/bunkerpab" target="_blank" rel="noopener" data-link="delivery">
               Заказать доставку<svg class="ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg>
             </a>
           </div>
         </div>
       </div>
 
-      <!-- само меню свёрнуто: при прокрутке сайта его не видно, открывается кнопкой или пунктом «Меню» -->
-      <div class="menu__body" id="menu-body" hidden>
-        <nav class="cats" aria-label="Разделы меню">
-          <div class="cats__track" id="cats"></div>
-        </nav>
+      <nav class="cats" aria-label="Разделы меню">
+        <div class="cats__track" id="cats"></div>
+      </nav>
 
-        <div class="wrap" id="menu-list">
-          <noscript><p class="lead">Чтобы увидеть меню, включите JavaScript в браузере.</p></noscript>
-        </div>
-
-        <div class="wrap menu__fold">
-          <button class="btn btn--steel" type="button" aria-controls="menu-body" data-menu-close>
-            Свернуть меню<svg class="chev chev--up" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5l3.5 3.5 3.5-3.5"/></svg>
-          </button>
-        </div>
+      <div class="wrap" id="menu-list">
+        <noscript><p class="lead">Чтобы увидеть меню, включите JavaScript в браузере.</p></noscript>
       </div>
-      <noscript><style>#menu-body[hidden] { display: block !important; } .menu__toggle, .menu__fold { display: none !important; }</style></noscript>
 
       <!-- банкет и фуршет: без позиций, состав по запросу -->
       <div class="wrap">
-        <section class="cat events" id="events" aria-labelledby="events-title">
+        <section class="cat" id="events" aria-labelledby="events-title">
           <h3 class="cat__title" id="events-title">Банкет и фуршет</h3>
           <ul class="rows">
             <li class="row"><span class="row__name">Банкетное меню</span><span class="row__weight"></span><span class="row__ask">По запросу</span></li>
@@ -314,9 +311,9 @@
   </main>
 
   <!-- ПОДВАЛ -->
-  <footer class="foot">
+  <footer class="foot" hidden>
     <div class="wrap foot__grid">
-      <a class="foot__logo" href="#top" aria-label="Бункер Паб, наверх">
+      <a class="foot__logo" href="#top" aria-label="Бункер Паб, на главную">
         <img src="assets/img/logo-160.png" alt="" width="88" height="88" loading="lazy">
       </a>
       <div class="foot__col">
@@ -400,6 +397,6 @@
     })();
   </script>
   <script src="assets/js/vendor/qrcode.min.js"></script>
-  <script src="assets/js/main.js?v=10"></script>
+  <script src="assets/js/main.js?v=11"></script>
 </body>
 </html>

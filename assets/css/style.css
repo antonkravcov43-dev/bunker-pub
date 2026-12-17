@@ -220,10 +220,7 @@ a { color: inherit; }
 }
 .bar__logo img { display: block; width: 44px; height: 44px; }
 /* на первом экране главный — большой логотип, маленький прячем */
-.bar:not(.is-solid):not(.is-open) .bar__logo {
-  opacity: 0;
-  pointer-events: none;
-}
+.bar:not(.is-solid):not(.is-open) .bar__logo { visibility: hidden; }
 
 .bar__nav {
   display: flex;
@@ -239,11 +236,12 @@ a { color: inherit; }
   text-underline-offset: 8px;
   text-decoration-thickness: 2px;
 }
-.bar__nav a:hover {
+.bar__nav a:hover,
+.bar__nav a[aria-current="page"] {
   text-decoration-line: underline;
   text-decoration-color: var(--oxide-hi);
 }
-.bar__nav .bar__nav-phone { display: none; }
+.bar__nav .bar__nav-phone, .bar__home { display: none; }
 
 /* Telegram и ВК в шапке */
 .bar__social {
@@ -321,6 +319,9 @@ a { color: inherit; }
 @media (max-width: 1399px) {
   .bar__phone { display: none; }
 }
+@media (min-width: 1100px) and (max-width: 1199px) {
+  .bar__inner, .bar__nav { gap: 16px; }
+}
 
 /* до 1100px шапка сворачивается в меню-«бургер»: иначе разделы и иконки не помещаются */
 @media (max-width: 1099px) {
@@ -340,8 +341,8 @@ a { color: inherit; }
     flex-direction: column;
     align-items: stretch;
     gap: 0;
-    max-height: calc(100vh - var(--bar-h));
-    max-height: calc(100dvh - var(--bar-h));
+    height: calc(100vh - var(--bar-h));
+    height: calc(100dvh - var(--bar-h));
     overflow-y: auto;
     overscroll-behavior: contain;
     margin: 0;
@@ -401,6 +402,9 @@ a { color: inherit; }
   }
 }
 
+/* На странице виден только выбранный раздел. */
+.pages > section:not(.is-current) { display: none; }
+
 /* ---------- Первый экран ---------- */
 .hero {
   position: relative;
@@ -408,7 +412,7 @@ a { color: inherit; }
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  min-height: 100svh;
+  min-height: 100dvh;
   padding-top: var(--bar-h);
   overflow: hidden;
   background: var(--black);
@@ -454,7 +458,7 @@ a { color: inherit; }
 }
 
 .hero__stage {
-  flex: 1;
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -465,13 +469,22 @@ a { color: inherit; }
 }
 
 .hero__logo {
+  /* Логотип занимает свободную высоту после размещения кнопок и фактов. */
+  --size: min(52svh, 84vw, 600px);
+  position: relative;
+  flex: 1 0 64px;
+  max-height: var(--size);
+  width: var(--size);
   margin: 0;
   line-height: 0;
 }
 .hero__logo img {
+  position: absolute;
+  inset: 0;
   display: block;
-  width: min(52svh, 84vw, 600px);
-  height: auto;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
   animation: engage 1s cubic-bezier(.2, .75, .25, 1) both;
 }
 /* шестерня входит в зацепление */
@@ -520,7 +533,7 @@ a { color: inherit; }
   text-decoration: none;
   transition: background-color .15s ease;
 }
-.fact:hover { background: rgba(255, 255, 255, .04); }
+a.fact:hover { background: rgba(255, 255, 255, .04); }
 .fact__main {
   font: 600 clamp(17px, 1.6vw, 20px)/1.2 var(--f-display);
   letter-spacing: .02em;
@@ -533,9 +546,7 @@ a { color: inherit; }
 
 @media (max-width: 899px) {
   .hero__stage { gap: 14px; padding-top: 8px; padding-bottom: 20px; }
-  .hero__logo img { width: min(34svh, 78vw); }
-  /* с объявлением логотип чуть меньше, чтобы первый экран помещался целиком */
-  .hero.has-notice .hero__logo img { width: min(29svh, 70vw); }
+  .hero__logo { --size: min(34svh, 78vw); }
   .notice { padding-block: 10px; font-size: 15px; }
   .hero__actions { flex-direction: column; align-self: stretch; margin-top: 2px; }
   .hero__actions .btn { width: 100%; min-height: 50px; }
@@ -550,6 +561,34 @@ a { color: inherit; }
     padding-block: 12px;
     text-align: left;
   }
+}
+
+@media (max-width: 899px) and (max-height: 700px) {
+  .hero__stage { gap: 10px; padding-block: 8px 12px; }
+  .hero__actions { gap: 8px; }
+  .hero__actions .btn { min-height: 44px; padding-inline: 12px; }
+  .fact { padding-block: 8px; gap: 3px 12px; }
+}
+
+/* В альбомной ориентации кнопки и подпись помещаются справа от логотипа. */
+@media (min-width: 540px) and (max-height: 520px) {
+  .notice { padding-block: 4px; font-size: 14px; }
+  .hero__stage {
+    display: grid;
+    grid-template-columns: min(32vw, 48svh) minmax(0, 360px);
+    gap: 10px 5vw;
+    align-content: center;
+    padding-block: 8px;
+  }
+  .hero__logo { grid-row: span 2; width: 100%; height: min(32vw, 48svh); }
+  .hero__tagline { align-self: end; }
+  .hero__actions { flex-direction: column; align-self: start; margin: 0; gap: 8px; }
+  .hero__actions .btn { min-height: 44px; padding-inline: 8px; }
+  .facts { grid-template-columns: repeat(3, 1fr); }
+  .facts li + li { border-top: 0; border-left: 1px solid var(--steel); }
+  .fact { flex-direction: column; justify-content: center; align-items: center; padding: 8px; text-align: center; }
+  .fact__main { font-size: 15px; }
+  .fact__sub { font-size: 13px; }
 }
 
 /* ---------- Статус «открыто / закрыто» ---------- */
@@ -578,9 +617,16 @@ a { color: inherit; }
 
 /* ---------- Секции ---------- */
 .section {
-  padding: clamp(72px, 10vw, 128px) 0;
-  scroll-margin-top: var(--bar-h);
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: calc(var(--bar-h) + clamp(32px, 5vw, 72px)) 0 clamp(32px, 5vw, 72px);
 }
+.section.is-current:not(.menu) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+}
+.section > .wrap { width: 100%; }
 .section--concrete {
   background-color: var(--concrete);
   background-image: var(--grain), var(--clouds);
@@ -663,10 +709,6 @@ a { color: inherit; }
 }
 
 /* ---------- Афиша ---------- */
-.afisha {
-  margin-top: clamp(64px, 8vw, 104px);
-  scroll-margin-top: calc(var(--bar-h) + 24px);
-}
 .events {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
@@ -742,22 +784,6 @@ a { color: inherit; }
   .menu__actions { width: 100%; }
   .menu__head .btn { width: 100%; }
 }
-
-/* меню свёрнуто, пока его не откроют */
-.chev {
-  flex: none;
-  width: .9em;
-  height: .9em;
-  margin-left: .5em;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: square;
-  transition: transform .2s ease;
-}
-.menu__toggle[aria-expanded="true"] .chev,
-.chev--up { transform: rotate(180deg); }
-.menu__fold { padding-top: 48px; }
 
 /* значок «откроется на другом сайте» */
 .ext {

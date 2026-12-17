@@ -90,7 +90,6 @@
       if (/^https?:\/\//.test(ann.link)) { notice.target = "_blank"; notice.rel = "noopener"; }
     }
     notice.hidden = false;
-    $(".hero").classList.add("has-notice");
   }
 
   /* ---------- Акции (из админки) ---------- */
@@ -218,17 +217,20 @@
   var bar = $("#bar");
   var burger = $(".bar__burger");
 
-  function onScroll() { bar.classList.toggle("is-solid", window.scrollY > 24); }
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
-
   function setNav(open) {
     bar.classList.toggle("is-open", open);
     burger.setAttribute("aria-expanded", String(open));
     burger.setAttribute("aria-label", open ? "Закрыть разделы" : "Открыть разделы");
+    if (open) {
+      $("#nav").scrollTop = 0;
+      $(".bar__home").focus({ preventScroll: true });
+    }
   }
   burger.addEventListener("click", function () { setNav(!bar.classList.contains("is-open")); });
-  $$("#nav a").forEach(function (a) { a.addEventListener("click", function () { setNav(false); }); });
+  $$("a", bar).forEach(function (a) { a.addEventListener("click", function () { setNav(false); }); });
+  document.addEventListener("focusin", function (e) {
+    if (bar.classList.contains("is-open") && !bar.contains(e.target)) setNav(false);
+  });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && bar.classList.contains("is-open")) { setNav(false); burger.focus(); }
   });
@@ -260,7 +262,7 @@
 
   /* ---------- Меню ---------- */
   var list = $("#menu-list");
-  var menuBody = $("#menu-body");
+  var menu = $("#menu");
   var track = $("#cats");
   var photos = [];       // все позиции с фото подряд, для листания в просмотре
   var sections = [];
@@ -355,10 +357,11 @@
   var catsBar = $(".cats");
   var activeIdx = -1;
   function spy() {
-    if (!sections.length || menuBody.hidden) return;
+    if (!sections.length || !menu.classList.contains("is-current")) return;
     var line = bar.offsetHeight + catsBar.offsetHeight + 32;
     var idx = 0;
     sections.forEach(function (s, i) { if (s.getBoundingClientRect().top - line <= 0) idx = i; });
+    if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1) idx = sections.length - 1;
     if (idx === activeIdx) return;
     activeIdx = idx;
     chips.forEach(function (c, i) {
@@ -374,7 +377,6 @@
   }
   track.addEventListener("scroll", updateFade, { passive: true });
   window.addEventListener("resize", updateFade);
-  updateFade();
 
   var spyQueued = false;
   window.addEventListener("scroll", function () {
@@ -382,47 +384,6 @@
     spyQueued = true;
     requestAnimationFrame(function () { spyQueued = false; spy(); });
   }, { passive: true });
-  spy();
-
-  /* ---------- Меню свёрнуто, пока его не откроют ---------- */
-  function setMenu(open) {
-    menuBody.hidden = !open;
-    $$("[data-menu-toggle]").forEach(function (b) {
-      b.setAttribute("aria-expanded", String(open));
-      $(".menu__toggle-text", b).textContent = open ? "Свернуть меню" : "Открыть меню";
-    });
-    if (open) {
-      activeIdx = -1;
-      updateFade();
-      spy();
-    }
-  }
-  $$("[data-menu-toggle]").forEach(function (b) {
-    b.addEventListener("click", function () { setMenu(menuBody.hidden); });
-  });
-  // кнопка внизу меню: сворачиваем и возвращаемся к заголовку «Меню»
-  $$("[data-menu-close]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      setMenu(false);
-      $("#menu").scrollIntoView({ behavior: "instant", block: "start" });
-    });
-  });
-  // «Меню» в шапке, «Смотреть меню» на первом экране и ссылка «К меню» сразу открывают его
-  $$('a[href="#menu"]').forEach(function (a) {
-    a.addEventListener("click", function () { setMenu(true); });
-  });
-  // ссылка …/menu/ с QR-кода на столах ведёт сюда: сразу открываем меню и встаём на него
-  // (и ещё раз после загрузки шрифтов, если гость сам ещё не начал листать)
-  if (location.hash === "#menu") {
-    setMenu(true);
-    var toMenu = function () { $("#menu").scrollIntoView({ behavior: "instant", block: "start" }); };
-    var touched = false;
-    ["wheel", "touchstart", "keydown"].forEach(function (ev) {
-      window.addEventListener(ev, function () { touched = true; }, { once: true, passive: true });
-    });
-    toMenu();
-    window.addEventListener("load", function () { if (!touched) toMenu(); }, { once: true });
-  }
 
   /* ---------- Зал ---------- */
   var gallery = $("#gallery");
@@ -512,6 +473,47 @@
     touchX = null;
     if (Math.abs(dx) > 50) showDish(current + (dx < 0 ? 1 : -1));
   });
+
+  /* ---------- Навигация: один раздел на экран, включая прямые ссылки и QR /menu/ ---------- */
+  var pages = $$("main > section");
+  var home = $("#top");
+  var pageLinks = $$('#nav a[href^="#"]');
+  var homeTitle = document.title;
+
+  function showPage(focus) {
+    var target = document.getElementById(location.hash.slice(1));
+    var page = target && target.closest("main > section");
+    if (!page || page.hidden) page = home;
+
+    setNav(false);
+    $$("dialog[open]").forEach(closeDialog);
+    pages.forEach(function (p) { p.classList.toggle("is-current", p === page); });
+    $(".foot").hidden = page.id !== "find";
+    bar.classList.toggle("is-solid", page !== home);
+    pageLinks.forEach(function (link) {
+      if (link.hash === "#" + page.id) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+
+    var heading = $("h1, h2", page);
+    document.title = page === home ? homeTitle : heading.textContent + " — " + homeTitle;
+    if (focus) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
+    if (target && target !== page && page.contains(target)) {
+      target.scrollIntoView({ behavior: "instant", block: "start" });
+    } else {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+    if (page === menu) {
+      activeIdx = -1;
+      updateFade();
+      spy();
+    }
+  }
+  window.addEventListener("hashchange", function () { showPage(true); });
+  showPage(false);
 
   /* ---------- QR на Яндекс Карты ---------- */
   var qrBox = $("#qr");
