@@ -27,7 +27,7 @@
   function fallbackImage(img, src) {
     img.addEventListener("error", function () { img.src = src; }, { once: true });
   }
-  // фото блюда: сначала лёгкая копия для карточки, если её нет — полное фото, потом заглушка
+  // Для карточек блюд и зала: лёгкая копия, затем полное фото, затем заглушка.
   function setPhoto(img, srcs) {
     srcs = srcs.filter(Boolean).concat(PLACEHOLDER);
     var i = 0;
@@ -399,8 +399,8 @@
       img.alt = "";
       img.loading = "lazy";
       img.decoding = "async";
-      fallbackImage(img, PLACEHOLDER);
-      img.src = g.photo;
+      if (i === 0) img.fetchPriority = "high";
+      setPhoto(img, [g.thumb, g.photo]);
       if (g.focus) img.style.objectPosition = g.focus;
       frame.appendChild(img);
       btn.appendChild(frame);

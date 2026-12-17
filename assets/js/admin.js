@@ -724,7 +724,7 @@
     var list = state.site.gallery || (state.site.gallery = []);
     box.textContent = "";
     list.forEach(function (g, i) {
-      var src = newPhotos[g.photo] ? newPhotos[g.photo].url : g.photo;
+      var src = srcOf(g.thumb || g.photo);
       box.appendChild(el("figure", { class: "photo-card" + (i === 0 ? " is-main" : "") }, [
         el("img", { src: src, alt: g.caption || "", loading: "lazy" }),
         el("input", { class: "inp", type: "text", placeholder: "Подпись", value: g.caption || "", maxlength: "60",
@@ -776,10 +776,14 @@
     files.reduce(function (p, file, n) {
       return p.then(function () {
         return resizeImage(file, 1600, 0.82).then(function (blob) {
-          return blobToB64(blob).then(function (b64) {
-            var path = "images/gallery/" + stamp + "-" + (n + 1) + ".jpg";
-            newPhotos[path] = { b64: b64, url: URL.createObjectURL(blob) };
-            state.site.gallery.push({ photo: path, caption: "" });
+          return resizeImage(blob, 600, 0.72).then(function (small) {
+            return Promise.all([blobToB64(blob), blobToB64(small)]).then(function (data) {
+              var name = stamp + "-" + (n + 1) + ".jpg";
+              var photo = "images/gallery/" + name, thumb = "images/gallery/thumb/" + name;
+              newPhotos[photo] = { b64: data[0], url: URL.createObjectURL(blob) };
+              newPhotos[thumb] = { b64: data[1], url: URL.createObjectURL(small) };
+              state.site.gallery.push({ photo: photo, thumb: thumb, caption: "" });
+            });
           });
         });
       });
@@ -838,6 +842,15 @@
     return (site.afisha || []).map(function (ev) { return ev.photo; }).filter(Boolean);
   }
 
+  function galleryPhotos(site) {
+    var files = [];
+    (site.gallery || []).forEach(function (g) {
+      files.push(g.photo);
+      if (g.thumb) files.push(g.thumb);
+    });
+    return files;
+  }
+
   // лишние пробелы и пустые необязательные поля убираем прямо в данных
   function cleanMenu() {
     (state.site.afisha || []).forEach(function (ev) {
@@ -870,7 +883,7 @@
       files.push({ path: MENU_FILE, b64: toB64(heads.menu + "window.MENU = " + JSON.stringify(state.menu, null, 2) + ";\n") });
     }
     // новые фото зала и блюд, которые остались в данных и ещё не отправлены
-    var now = site.gallery.map(function (g) { return g.photo; }).concat(menuPhotos(state.menu), afishaPhotos(site));
+    var now = galleryPhotos(site).concat(menuPhotos(state.menu), afishaPhotos(site));
     var listed = {};
     Object.keys(newPhotos).forEach(function (p) {
       if (now.indexOf(p) >= 0 && !newPhotos[p].sent && !listed[p]) { listed[p] = 1; files.push({ path: p, b64: newPhotos[p].b64 }); }
@@ -878,7 +891,7 @@
     // убранные фото удаляем из репозитория: фото зала и афиши, загруженные в админке фото блюд
     // (фото из Яндекс Еды убирает сам робот, когда на них больше ничего не ссылается)
     var was = JSON.parse(saved.site);
-    was.gallery.map(function (g) { return g.photo; })
+    galleryPhotos(was)
       .concat(afishaPhotos(was))
       .filter(function (p) { return p.indexOf("images/gallery/") === 0 || p.indexOf("images/afisha/") === 0; })
       .concat(menuPhotos(JSON.parse(saved.menu)).filter(function (p) { return /^images\/menu\/(thumb\/)?u-/.test(p); }))
@@ -923,7 +936,10 @@
     var site = JSON.parse(JSON.stringify(state.site));
     var menu = JSON.parse(JSON.stringify(state.menu));
     // новые фото ещё не на сайте: показываем их из памяти браузера
-    (site.gallery || []).forEach(function (g) { g.photo = srcOf(g.photo); });
+    (site.gallery || []).forEach(function (g) {
+      g.photo = srcOf(g.photo);
+      if (g.thumb) g.thumb = srcOf(g.thumb);
+    });
     (site.afisha || []).forEach(function (ev) { if (ev.photo) ev.photo = srcOf(ev.photo); });
     menu.forEach(function (c) {
       (c.items || []).forEach(function (it) {

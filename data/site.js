@@ -59,35 +59,43 @@ window.SITE = {
   "gallery": [
     {
       "photo": "images/gallery/bar.jpg",
+      "thumb": "images/gallery/thumb/bar.webp",
       "caption": "Бар"
     },
     {
       "photo": "images/gallery/hall-screen.jpg",
+      "thumb": "images/gallery/thumb/hall-screen.webp",
       "caption": "Зал с экраном"
     },
     {
       "photo": "images/gallery/bottles.jpg",
+      "thumb": "images/gallery/thumb/bottles.webp",
       "caption": "Стена бутылок"
     },
     {
       "photo": "images/gallery/jerseys.jpg",
+      "thumb": "images/gallery/thumb/jerseys.webp",
       "caption": "Стена с игровыми футболками"
     },
     {
       "photo": "images/gallery/hall.jpg",
+      "thumb": "images/gallery/thumb/hall.webp",
       "caption": "Зал"
     },
     {
       "photo": "images/gallery/shelves.jpg",
+      "thumb": "images/gallery/thumb/shelves.webp",
       "caption": "Витрина"
     },
     {
       "photo": "images/gallery/entrance.jpg",
+      "thumb": "images/gallery/thumb/entrance.webp",
       "caption": "Вход с улицы Московской",
       "focus": "10% 12%"
     },
     {
       "photo": "images/gallery/hall-evening.jpg",
+      "thumb": "images/gallery/thumb/hall-evening.webp",
       "caption": "Зал вечером"
     }
   ]
